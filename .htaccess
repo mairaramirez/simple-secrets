@@ -1,0 +1,62 @@
+# SimpleSecrets — Apache configuration
+
+Options -Indexes
+ServerSignature Off
+
+# ── Force HTTPS (uncomment on production) ─────────────────────────────────────
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+
+# ── Protect sensitive directories and files ────────────────────────────────────
+<FilesMatch "\.(key|db|sqlite|sqlite3|log|env|json|lock|md|sh|yml|yaml|ini|cfg|conf)$">
+    Require all denied
+</FilesMatch>
+
+# Block direct PHP access to protected paths via rewrite
+# (The includes/, config/, and data/ directories have their own .htaccess)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(includes|config|data)/ - [F,L]
+</IfModule>
+
+# Block install.php once installed (optional — you should delete it)
+# <Files "install.php">
+#     Require all denied
+# </Files>
+
+# ── Security headers ───────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    # Uncomment on HTTPS:
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# ── PHP hardening (shared hosting) ────────────────────────────────────────────
+<IfModule mod_php.c>
+    php_flag display_errors off
+    php_flag log_errors on
+    php_flag allow_url_fopen off
+    php_flag allow_url_include off
+    php_value expose_php off
+    php_value session.cookie_httponly 1
+    php_value session.cookie_samesite "Strict"
+    php_value session.use_strict_mode 1
+    php_value session.use_only_cookies 1
+</IfModule>
+
+# ── Compression ────────────────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript
+</IfModule>
+
+# ── Cache static assets ────────────────────────────────────────────────────────
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>

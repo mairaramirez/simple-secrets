@@ -1,0 +1,23 @@
+# Docker build context exclusions
+
+# Never bake secrets into the image
+data/.key
+data/.installed
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# Git
+.git
+.gitignore
+
+# Docs
+README.md
+
+# Docker files themselves (already in context root)
+docker-compose.yml
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db

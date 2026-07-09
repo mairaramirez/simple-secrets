@@ -1,0 +1,79 @@
+services:
+
+  # ── PHP + Apache app ──────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simplesecrets_app
+    restart: unless-stopped
+    ports:
+      - "8888:80"
+    volumes:
+      # Live-reload source files during development (read-only)
+      - .:/var/www/html:ro
+      # Writable data directory mounts on top: SQLite DB + encryption key
+      - simplesecrets_data:/var/www/html/data
+    networks:
+      - simplesecrets
+
+  # ── MySQL (only started with --profile mysql) ─────────────────────────────
+  #
+  #   docker compose --profile mysql up
+  #
+  #   In the installer, choose MySQL and use these credentials:
+  #     Host:     mysql
+  #     Port:     3306
+  #     Database: simple_secrets
+  #     User:     secrets_user
+  #     Password: secrets_pass
+  #
+  mysql:
+    image: mysql:8.0
+    container_name: simplesecrets_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: simple_secrets
+      MYSQL_USER: secrets_user
+      MYSQL_PASSWORD: secrets_pass
+    volumes:
+      - simplesecrets_mysql:/var/lib/mysql
+    ports:
+      - "3307:3306"          # 3307 on host to avoid clash with a local MySQL
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - simplesecrets
+    profiles:
+      - mysql
+
+  # ── phpMyAdmin (only started with --profile tools) ────────────────────────
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: simplesecrets_pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: secrets_user
+      PMA_PASSWORD: secrets_pass
+    ports:
+      - "8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - simplesecrets
+    profiles:
+      - tools
+
+volumes:
+  simplesecrets_data:   # persists SQLite DB + .key between restarts
+  simplesecrets_mysql:  # persists MySQL data between restarts
+
+networks:
+  simplesecrets:
+    driver: bridge

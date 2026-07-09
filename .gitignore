@@ -1,0 +1,19 @@
+# Database and secrets — NEVER commit these
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/.key
+data/.installed
+
+# Logs
+*.log
+error_log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
