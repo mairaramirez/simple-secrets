@@ -108,30 +108,6 @@ if ($link && !$error && !$needsPassword) {
     }
 }
 
-function secretTypeIcon(string $type): string
-{
-    return match($type) {
-        'password' => 'bi-key-fill',
-        'note'     => 'bi-sticky-fill',
-        'env'      => 'bi-terminal-fill',
-        'ssh'      => 'bi-hdd-network-fill',
-        'api_key'  => 'bi-plug-fill',
-        'credit_card' => 'bi-credit-card-fill',
-        default    => 'bi-lock-fill',
-    };
-}
-function secretTypeLabel(string $type): string
-{
-    return match($type) {
-        'password'    => 'Password',
-        'note'        => 'Secure Note',
-        'env'         => 'Environment Variables',
-        'ssh'         => 'SSH Key',
-        'api_key'     => 'API Key',
-        'credit_card' => 'Credit Card',
-        default       => ucfirst($type),
-    };
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
